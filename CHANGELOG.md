@@ -2,6 +2,20 @@ CHANGELOG
 =========
 
 
+2.6.0 - 2026-12-23
+------------------
+
+* Circular dependencies throw or reject with an error that lists the keys, such as `Circular dependency: a -> b -> a`. Before, the asynchronous methods never finished and used all memory.
+* `.cached()` provides the same value to everyone when it is requested again while it is still being resolved asynchronously. Before, each request made another value.
+* `.cached()` can be resolved synchronously after an asynchronous attempt failed.
+* Parameters are now found when they have `$` or Unicode letters in the name, comments next to them or a trailing comma, and for `async` methods and `async name => ...`. Before, most of these were called without any injected values.
+* `registerBulk()` accepts an object with a key named `forEach`.
+* Fixed errors about unusual keys, such as `undefined` and symbols.
+* Errors from `.fromModule()` have the original error as their `cause`.
+* TypeScript: classes with constructor parameters, `Map`, `null` and contexts are accepted, and importing works with every module setting. The class is also exported as `default`.
+* Removed tests and development files from the npm package.
+
+
 2.3.0 - 2019-11-07
 ------------------
 

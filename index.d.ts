@@ -1,12 +1,17 @@
-export type FnWithReturn<T> = (...args: any) => T;
-export type FnWithReturnPromise<T> = (...args: any) => (T | Promise<T>);
-export class DizzyProvider {
+type FnWithReturn<T> = (...args: any[]) => T;
+type FnWithReturnPromise<T> = (...args: any[]) => T | Promise<T>;
+type FnConstructor<T> = new (...args: any[]) => T;
+
+interface DizzyRegisterBulk {
+    /* Limited to string because it's a property of an object */
+    [key: string]: any;
+}
+
+declare class DizzyProvider {
     constructor(key: any, value: any, container: Dizzy);
-    asFactory(): this;
     asFactory(...args: any[]): this;
-    asFn<T>(val: FnWithReturn<T>): T
-    asFnAsync<T>(val: Promise<FnWithReturnPromise<T>>): Promise<T>;
-    asInstance(): this;
+    asFn(val: any): any;
+    asFnAsync(val: Promise<any>): Promise<any>;
     asInstance(...args: any[]): this;
     asValue(): this;
     cached(newSetting?: boolean): this;
@@ -20,42 +25,49 @@ export class DizzyProvider {
     resetCache(): void;
     resolve(): any;
     resolveAsync(): Promise<any>;
-    withContext(context?: Object): this;
+    withContext(context?: object | null): this;
 }
 
-export class BulkProvider {
+declare class BulkProvider {
     addProvider(provider: DizzyProvider): void;
-    asFactory(): this;
     asFactory(...args: any[]): this;
-    asInstance(): this;
     asInstance(...args: any[]): this;
     asValue(): this;
     cached(newSetting?: boolean): this;
-    chainMethod(methodName: string): (...args: any) => this;
+    chainMethod(methodName: string): (...args: any[]) => this;
     forEach(callback: (provider: DizzyProvider) => void): void;
     fromContainer(): this;
     fromModule(baseDir?: string): this;
     fromValue(): this;
-    resolve(): any;
-    withContext(context?: Object): this;
+    resolve(): this;
+    withContext(context?: object | null): this;
 }
 
-export interface DizzyRegisterBulk {
-    /* Limited to string because it's a property of an object */
-    [key: string]: any;
-}
-
-export type FnConstructor<T> = { new(): T; };
-
-export default class Dizzy {
-    call<T>(callbackFn: FnWithReturn<T>, argsArray?: any[], contextObj?: Object): T;
-    callAsync<T>(callbackFn: FnWithReturnPromise<T>, argsArray?: any[], contextObj?: Object): Promise<T>;
-    instance<T>(ClassFn: FnConstructor<T>, argsArray?: any[]): T;
-    instanceAsync<T>(ClassFn: FnConstructor<T>, argsArray?: any[]): Promise<T>;
+declare class Dizzy {
+    call<T>(callbackFn: FnWithReturn<T>, argsArray?: any[] | null, contextObj?: object | null): T;
+    call<T>(callbackFn: FnWithReturn<T>, contextObj: object): T;
+    callAsync<T>(callbackFn: FnWithReturnPromise<T>, argsArray?: any[] | null, contextObj?: object | null): Promise<T>;
+    callAsync<T>(callbackFn: FnWithReturnPromise<T>, contextObj: object): Promise<T>;
+    instance<T>(ClassFn: FnConstructor<T>, argsArray?: any[] | null): T;
+    instanceAsync<T>(ClassFn: FnConstructor<T>, argsArray?: any[] | null): Promise<T>;
     isRegistered(key: any): boolean;
     list(): any[];
     register(key: any, value: any): DizzyProvider;
-    registerBulk(mapping: DizzyRegisterBulk): BulkProvider;
+    registerBulk(mapping: DizzyRegisterBulk | Map<any, any>): BulkProvider;
     resolve(key: any): any;
     resolveAsync(key: any): Promise<any>;
 }
+
+declare namespace Dizzy {
+    export {
+        BulkProvider,
+        Dizzy as default,
+        DizzyProvider,
+        DizzyRegisterBulk,
+        FnConstructor,
+        FnWithReturn,
+        FnWithReturnPromise
+    };
+}
+
+export = Dizzy;

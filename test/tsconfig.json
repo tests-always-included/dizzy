@@ -1,0 +1,12 @@
+{
+    "compilerOptions": {
+        "module": "nodenext",
+        "moduleResolution": "nodenext",
+        "noEmit": true,
+        "paths": { "dizzy": ["../index.d.ts"] },
+        "strict": true,
+        "target": "es2022",
+        "types": []
+    },
+    "files": ["types.ts"]
+}

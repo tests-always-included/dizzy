@@ -1,12 +1,24 @@
 {
     "name": "dizzy",
-    "version": "2.5.0",
-    "description": "JavaScript dependency injection system.",
+    "version": "2.6.0",
+    "description": "Dependency injection container for JavaScript with async support and no dependencies.",
     "main": "lib/index.js",
+    "types": "index.d.ts",
+    "files": [
+        "lib",
+        "!lib/*.test.js",
+        "index.d.ts",
+        "CHANGELOG.md"
+    ],
+    "engines": {
+        "node": ">=16"
+    },
     "scripts": {
-        "reinstall": "rm -rf package-lock.json node_modules && npm install",
-        "test": "ava -v",
-        "watch": "npx ava -w"
+        "test": "npm run test:unit && npm run test:types",
+        "test:types": "tsc -p test/tsconfig.json && tsc -p test/tsconfig.json --module esnext --moduleResolution bundler",
+        "test:unit": "node --test \"lib/*.test.js\" \"test/*.test.js\"",
+        "coverage": "node --test --experimental-test-coverage \"lib/*.test.js\" \"test/*.test.js\"",
+        "watch": "node --test --watch \"lib/*.test.js\" \"test/*.test.js\""
     },
     "repository": {
         "type": "git",
@@ -27,6 +39,6 @@
     },
     "homepage": "https://github.com/tests-always-included/dizzy#readme",
     "devDependencies": {
-        "ava": "^7.0.0"
+        "typescript": "^7.1.2"
     }
 }
