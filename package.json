@@ -1,6 +1,6 @@
 {
     "name": "dizzy",
-    "version": "2.6.0",
+    "version": "3.0.0",
     "description": "Dependency injection container for JavaScript with async support and no dependencies.",
     "main": "lib/index.js",
     "types": "index.d.ts",

@@ -98,9 +98,10 @@ console.log(dizzy.resolve("sum")); // 16000
 List them when:
 
 * the code is minified in a way that renames parameters
-* parameters have default values or use destructuring or `...rest`
-* a class inherits its constructor
+* parameters have default values or use destructuring or `...rest`, which throws an error when you do not list the keys
 * the key is not a valid variable name
+
+A class without a constructor uses the one it inherits.
 
 A parameter named `_` in an arrow function without parentheses, `_ => ...`, is not injected.
 
@@ -151,7 +152,7 @@ Pick where the value comes from, what to do with it and any options. The last `f
 |--------|---------|
 | `.fromValue()` | Use the registered value. This is the default. |
 | `.fromContainer()` | The value is another key in the container. |
-| `.fromModule([baseDir])` | The value is a module for `require()`. Names that start with `.` are relative to `baseDir`, or to the current directory. Other names are found from where Dizzy is installed. |
+| `.fromModule([baseDir])` | The value is a module for `require()`. Names that start with `.` are relative to `baseDir`, or to the current directory. Other names are found from where Dizzy is installed. ES modules provide the whole module, so a default export is its `default` property. Use `resolveAsync()` for ES modules with a top-level `await`, and for all of them before Node.js 20.19. |
 | `.asValue()` | Provide it unchanged. This is the default. |
 | `.asFactory([key, ...])` | Call it and provide the result. |
 | `.asInstance([key, ...])` | Provide a new instance of the class. |

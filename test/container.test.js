@@ -3,6 +3,7 @@
 // Tests everything together, without mocks.
 const assert = require('node:assert/strict');
 const test = require('node:test');
+const path = require('node:path');
 const Dizzy = require('..');
 
 // Fails instead of waiting forever.
@@ -203,6 +204,60 @@ test('fromModule() keeps the original error', () => {
     dizzy.register('broken', './fixtures/broken').fromModule(__dirname);
     assert.throws(() => dizzy.resolve('missing'), err => err.cause.code === 'MODULE_NOT_FOUND');
     assert.throws(() => dizzy.resolve('broken'), err => err.cause instanceof TypeError && /broken module/.test(err.message));
+});
+
+test('fromModule() loads ES modules', async () => {
+    const dizzy = new Dizzy();
+
+    // `require()` can not load modules with a top-level await.
+    dizzy.register('await', './fixtures/await.mjs').fromModule(__dirname);
+    dizzy.register('full path', path.join(__dirname, 'fixtures/await.mjs')).fromModule();
+    dizzy.register('broken', './fixtures/broken-await.mjs').fromModule(__dirname);
+    assert.throws(() => dizzy.resolve('await'), /Error requiring .*await\.mjs/);
+    assert.equal((await dizzy.resolveAsync('await')).default, 'default');
+    assert.equal((await dizzy.resolveAsync('await')).named, 'named');
+    assert.equal(await dizzy.resolveAsync('full path'), await dizzy.resolveAsync('await'));
+    await assert.rejects(dizzy.resolveAsync('broken'), err => err.cause instanceof TypeError && /broken module/.test(err.message));
+});
+
+test('parameters that are not only names give a clear error', async () => {
+    const dizzy = new Dizzy();
+    const sum = (a, b = 2) => a + b;
+
+    class Rest {
+        constructor(...args) {
+            this.args = args;
+        }
+    }
+
+    dizzy.register('a', 1);
+    dizzy.register('sum', sum).asFactory();
+    dizzy.register('listed', sum).asFactory('a');
+    dizzy.register('rest', Rest).asInstance();
+    assert.throws(() => dizzy.resolve('sum'), /List the keys instead/);
+    assert.throws(() => dizzy.resolve('rest'), /List the keys instead/);
+    assert.equal(dizzy.resolve('listed'), 3);
+    assert.equal(dizzy.call(sum, ['a']), 3);
+    await assert.rejects(dizzy.resolveAsync('sum'), /List the keys instead/);
+    await assert.rejects(dizzy.callAsync(sum), /List the keys instead/);
+    await assert.rejects(dizzy.instanceAsync(Rest), /List the keys instead/);
+});
+
+test('inherited constructors get their values', async () => {
+    const dizzy = new Dizzy();
+
+    class Parent {
+        constructor(a, b) {
+            this.sum = a + b;
+        }
+    }
+    class Child extends Parent {}
+
+    dizzy.registerBulk({ a: 1, b: 2 });
+    dizzy.register('child', Child).asInstance();
+    assert.equal(dizzy.resolve('child').sum, 3);
+    assert.equal((await dizzy.resolveAsync('child')).sum, 3);
+    assert.ok(dizzy.resolve('child') instanceof Child);
 });
 
 test('the class is also available as the default export', async () => {

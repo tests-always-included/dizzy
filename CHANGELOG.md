@@ -2,6 +2,14 @@ CHANGELOG
 =========
 
 
+3.0.0 - 2026-12-23
+------------------
+
+* **Breaking:** functions and constructors with default values, destructuring or rest parameters throw an error that says to list the keys, such as `.asFactory("a", "b")`. Before, they were called without any injected values. To call one without values, wrap it: `() => fn()`.
+* **Breaking:** a class without its own constructor gets values for the constructor it inherits. Before, it was created without any.
+* `.fromModule()` can load ES modules that `require()` does not support, when the value is resolved asynchronously.
+
+
 2.6.0 - 2026-12-23
 ------------------
 
