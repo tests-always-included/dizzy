@@ -183,7 +183,7 @@ Plugins
 License
 -------
 
-See [LICENSE.md](LICENSE.md): the MIT license with additional clauses about advertising and acknowledgment.
+[MIT](LICENSE.md)
 
 
 [npm-badge]: https://img.shields.io/npm/v/dizzy.svg
